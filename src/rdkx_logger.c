@@ -42,11 +42,6 @@
 #include "curtail.h"
 #endif
 
-// This value indicates the maximum print size and also the size of local stack variable
-#ifndef XLOG_STACK_BUF_SIZE
-#define XLOG_STACK_BUF_SIZE (4096)
-#endif
-
 #define XLOG_PREFIX_SIZE (22)
 
 #ifndef XLOG_CONFIG_FILE_DIR_NAME_PRD
@@ -78,7 +73,8 @@ static const xlog_args_t g_xlog_args_default = {
    .function  = XLOG_FUNCTION_NONE,
    .line      = XLOG_LINE_NONE,
    .level     = XLOG_LEVEL_INFO,
-   .id        = XLOG_MODULE_ID_XLOG
+   .id        = XLOG_MODULE_ID_XLOG,
+   .size_max  = XLOG_BUF_SIZE_DEFAULT
 };
 
 extern const char * const g_xlog_module_id_to_str[];
@@ -619,7 +615,7 @@ int xlog_fprintf_safe(const xlog_args_t *args, FILE *stream, const char *string)
    if(string == NULL) {
       return(-1);
    }
-   char buffer[XLOG_STACK_BUF_SIZE];
+   char buffer[(args->size_max == 0) ? XLOG_BUF_SIZE_DEFAULT : args->size_max];
 
    int rc = xlog_prefix(args, buffer, sizeof(buffer));
 
@@ -753,7 +749,7 @@ int xlog_vfprintf(const xlog_args_t *args, FILE *stream, const char *format, va_
 }
 
 int xlog_vfprintf_dvi(const xlog_args_t *args, FILE *stream, const char *format, va_list ap) {
-   char buffer[XLOG_STACK_BUF_SIZE];
+   char buffer[(args->size_max == 0) ? XLOG_BUF_SIZE_DEFAULT : args->size_max];
    
    int rc = xlog_prefix(args, buffer, sizeof(buffer));
 
@@ -815,7 +811,7 @@ int xlog_vdprintf(const xlog_args_t *args, int fd, const char *format, va_list a
 }
 
 int xlog_vdprintf_dvi(const xlog_args_t *args, int fd, const char *format, va_list ap) {
-   char buffer[XLOG_STACK_BUF_SIZE];
+   char buffer[(args->size_max == 0) ? XLOG_BUF_SIZE_DEFAULT : args->size_max];
 
    int rc = xlog_prefix(args, buffer, sizeof(buffer));
 
