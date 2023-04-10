@@ -500,8 +500,47 @@ int xlog_prefix(const xlog_args_t *args, char *str, size_t size) {
       str[used++] = ' ';
    }
 
+   if((args->options & XLOG_OPTS_LEVEL) && args->level >= XLOG_LEVEL_WARN && (size - used) > 9) {
+      str[used++] = ':';
+      str[used++] = ' ';
+      if(args->level == XLOG_LEVEL_WARN) {
+         str[used++] = 'W';
+         str[used++] = 'A';
+         str[used++] = 'R';
+         str[used++] = 'N';
+      } else if(args->level == XLOG_LEVEL_ERROR) {
+         str[used++] = 'E';
+         str[used++] = 'R';
+         str[used++] = 'R';
+         str[used++] = 'O';
+         str[used++] = 'R';
+      } else if(args->level == XLOG_LEVEL_FATAL) {
+         str[used++] = 'F';
+         str[used++] = 'A';
+         str[used++] = 'T';
+         str[used++] = 'A';
+         str[used++] = 'L';
+      } else if(args->level == XLOG_LEVEL_TELEMETRY) {
+         str[used++] = 'T';
+         str[used++] = 'E';
+         str[used++] = 'L';
+         str[used++] = 'E';
+      } else {
+         str[used++] = 'I';
+         str[used++] = 'N';
+         str[used++] = 'V';
+         str[used++] = 'A';
+         str[used++] = 'L';
+         str[used++] = 'I';
+         str[used++] = 'D';
+      }
+      str[used]   = '\0';
+   }
+
    // Function
-   if(args->function != NULL) {
+   if(args->function != NULL && (size - used)>2) {
+      str[used++] = ':';
+      str[used++] = ' ';
       uint32_t func_len = strlen(args->function);
       if(((size - used) > func_len)) {
          memcpy(&str[used], args->function, func_len);
@@ -544,40 +583,7 @@ int xlog_prefix(const xlog_args_t *args, char *str, size_t size) {
       str[used++] = ')';
    }
 
-   if((args->options & XLOG_OPTS_LEVEL) && args->level >= XLOG_LEVEL_WARN && (size - used) > 9) {
-      str[used++] = ' ';
-      str[used++] = ':';
-      if(args->level == XLOG_LEVEL_WARN) {
-         str[used++] = 'W';
-         str[used++] = 'A';
-         str[used++] = 'R';
-         str[used++] = 'N';
-      } else if(args->level == XLOG_LEVEL_ERROR) {
-         str[used++] = 'E';
-         str[used++] = 'R';
-         str[used++] = 'R';
-         str[used++] = 'O';
-         str[used++] = 'R';
-      } else if(args->level == XLOG_LEVEL_FATAL) {
-         str[used++] = 'F';
-         str[used++] = 'A';
-         str[used++] = 'T';
-         str[used++] = 'A';
-         str[used++] = 'L';
-      } else {
-         str[used++] = 'I';
-         str[used++] = 'N';
-         str[used++] = 'V';
-         str[used++] = 'A';
-         str[used++] = 'L';
-         str[used++] = 'I';
-         str[used++] = 'D';
-      }
-      str[used]   = '\0';
-   }
-
-   if((size - used) > 3) {
-      str[used++] = ' ';
+   if((size - used) > 2) {
       str[used++] = ':';
       str[used++] = ' ';
       str[used]   = '\0';
